@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador de Carátulas Universitarias — RocCut</title>
+  <style>
+    :root {
+      --bg-app: #f6f5f2;
+      --surface: #ffffff;
+      --text-main: #2b2d2f;
+      --text-muted: #666a6d;
+      --accent: #5c7c66; /* Verde salvia */
+      --accent-light: #e8efe9;
+      --border: #dcdad3;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    /* Encabezado de la WebApp */
+    header.app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    header.app-header h1 {
+      font-size: 1.15rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .badge-free {
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+
+    /* Layout principal */
+    .workspace {
+      max-width: 1200px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    /* Panel Formulario */
+    .editor-panel {
+      background: var(--surface);
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .form-section {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-section:last-of-type { border-bottom: none; }
+
+    .form-section h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 0.9rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+
+    @media (max-width: 500px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--text-main);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      margin-bottom: 0.75rem;
+      background: #fafafa;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    /* Unidades dinámicas */
+    .unidad-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .btn-small {
+      background: var(--accent-light);
+      color: var(--accent);
+      border: none;
+      padding: 0.45rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-remove {
+      background: #fbeaea;
+      color: #b03a3a;
+      border: none;
+      border-radius: 6px;
+      padding: 0 0.7rem;
+      cursor: pointer;
+      height: 38px;
+    }
+
+    /* Selector de Estilos (Freemium) */
+    .theme-selector {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .theme-btn {
+      padding: 0.45rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .theme-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      font-weight: 600;
+    }
+
+    .theme-btn.locked {
+      opacity: 0.75;
+      background: #f3f2ef;
+    }
+
+    /* Botón Principal PDF */
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.9rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+
+    /* Banner Conversión Kit Pro */
+    .pro-upsell {
+      margin-top: 1.5rem;
+      background: #f4efe6;
+      border: 1px solid #dfd3be;
+      border-radius: 10px;
+      padding: 1.1rem;
+    }
+
+    .pro-upsell h3 {
+      font-size: 0.95rem;
+      color: #5c4938;
+      margin-bottom: 0.35rem;
+    }
+
+    .pro-upsell p {
+      font-size: 0.82rem;
+      color: #6e5b49;
+      margin-bottom: 0.75rem;
+    }
+
+    .btn-pro {
+      display: inline-block;
+      background: #7c5e44;
+      color: #fff;
+      text-decoration: none;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Vista Previa Hoja A4 */
+    .preview-container {
+      background: #e2e0d8;
+      padding: 1.5rem;
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    .a4-sheet {
+      background: #ffffff;
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm 22mm;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #1f2326;
+    }
+
+    /* Temas de la hoja A4 */
+    .a4-sheet.theme-salvia {
+      --sheet-accent: #5c7c66;
+      --sheet-bg-soft: #f2f6f3;
+      --sheet-border: #c5d6ca;
+    }
+
+    .a4-sheet.theme-bw {
+      --sheet-accent: #1a1a1a;
+      --sheet-bg-soft: #f4f4f4;
+      --sheet-border: #cccccc;
+    }
+
+    .sheet-top {
+      border-bottom: 2px solid var(--sheet-accent);
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+
+    .sheet-uni {
+      font-size: 11pt;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sheet-accent);
+      font-weight: 700;
+    }
+
+    .sheet-carrera {
+      font-size: 10pt;
+      color: #555;
+      margin-top: 2px;
+    }
+
+    .sheet-hero {
+      background: var(--sheet-bg-soft);
+      border-left: 5px solid var(--sheet-accent);
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+
+    .sheet-periodo {
+      font-size: 9.5pt;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--sheet-accent);
+      margin-bottom: 6px;
+    }
+
+    .sheet-materia {
+      font-size: 22pt;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #1a1a1a;
+    }
+
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .info-box {
+      border: 1px solid var(--sheet-border);
+      border-radius: 6px;
+      padding: 14px;
+    }
+
+    .info-box h4 {
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sheet-accent);
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--sheet-border);
+      padding-bottom: 4px;
+    }
+
+    .info-box p {
+      font-size: 9.5pt;
+      margin-bottom: 4px;
+    }
+
+    .unidades-box {
+      border: 1px solid var(--sheet-border);
+      border-radius: 6px;
+      padding: 16px;
+      flex-grow: 1;
+      margin-bottom: 20px;
+    }
+
+    .unidades-box h4 {
+      font-size: 9.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sheet-accent);
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--sheet-border);
+      padding-bottom: 6px;
+    }
+
+    .unidad-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px dashed #e0e0e0;
+      font-size: 10pt;
+    }
+
+    .checkbox-print {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid var(--sheet-accent);
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .sheet-footer {
+      border-top: 1px solid var(--sheet-border);
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      color: #666;
+    }
+
+    /* Estilos de Impresión / Exportación PDF */
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #fff; }
+      header.app-header, .editor-panel { display: none !important; }
+      .workspace { display: block; margin: 0; padding: 0; max-width: 100%; }
+      .preview-container { background: none; padding: 0; }
+      .a4-sheet {
+        box-shadow: none;
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
+        padding: 18mm 20mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="app-header">
+  <h1>Generador de Carátulas Universitarias</h1>
+  <span class="badge-free">Versión Gratuita • PDF A4</span>
+</header>
+
+<main class="workspace">
+  <!-- PANEL IZQUIERDO: FORMULARIO -->
+  <section class="editor-panel">
+    <div class="form-section">
+      <h2>1. Institución y Estudiante</h2>
+      <label>Universidad / Instituto</label>
+      <input type="text" id="in-uni" placeholder="Ej. Universidad Nacional Madres de Plaza de Mayo" oninput="actualizar()">
+      
+      <label>Carrera</label>
+      <input type="text" id="in-carrera" placeholder="Ej. Licenciatura en Comunicación" oninput="actualizar()">
+
+      <div class="grid-2">
+        <div>
+          <label>Nombre y Apellido</label>
+          <input type="text" id="in-alumno" placeholder="Tu nombre completo" oninput="actualizar()">
+        </div>
+        <div>
+          <label>Legajo / DNI (opcional)</label>
+          <input type="text" id="in-legajo" placeholder="Ej. 37.000.000" oninput="actualizar()">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2>2. Materia y Cursada</h2>
+      <label>Nombre de la Materia</label>
+      <input type="text" id="in-materia" placeholder="Ej. Teorías de la Comunicación" oninput="actualizar()">
+
+      <div class="grid-2">
+        <div>
+          <label>Año y Cuatrimestre</label>
+          <input type="text" id="in-periodo" placeholder="Ej. 2027 • 1.º Cuatrimestre" oninput="actualizar()">
+        </div>
+        <div>
+          <label>Modalidad</label>
+          <select id="in-modalidad" onchange="actualizar()">
+            <option value="Presencial">Presencial</option>
+            <option value="Virtual / Online">Virtual / Online</option>
+            <option value="Semipresencial">Semipresencial</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Días y Horario</label>
+          <input type="text" id="in-horario" placeholder="Ej. Martes y Jueves 18 a 21 hs" oninput="actualizar()">
+        </div>
+        <div>
+          <label>Comisión / Aula o Link</label>
+          <input type="text" id="in-aula" placeholder="Ej. Com. B • Aula 4 / Campus" oninput="actualizar()">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2>3. Datos de la Cátedra</h2>
+      <label>Profesor/a Titular / Adjunto/a</label>
+      <input type="text" id="in-titular" placeholder="Nombre del/la docente" oninput="actualizar()">
+
+      <div class="grid-2">
+        <div>
+          <label>JTP / Ayudantes</label>
+          <input type="text" id="in-jtp" placeholder="Opcional" oninput="actualizar()">
+        </div>
+        <div>
+          <label>Contacto / Campus Cátedra</label>
+          <input type="text" id="in-contacto-cat" placeholder="Mail o aula virtual" oninput="actualizar()">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2>4. Unidades del Programa</h2>
+      <div id="lista-unidades-inputs">
+        <div class="unidad-row">
+          <input type="text" class="in-unidad" placeholder="Unidad 1: Introducción..." oninput="actualizar()">
+        </div>
+        <div class="unidad-row">
+          <input type="text" class="in-unidad" placeholder="Unidad 2: Desarrollo teórico..." oninput="actualizar()">
+        </div>
+      </div>
+      <button type="button" class="btn-small" onclick="agregarUnidad()">+ Agregar otra unidad</button>
+    </div>
+
+    <div class="form-section">
+      <h2>5. Estilo de la Hoja</h2>
+      <div class="theme-selector">
+        <button type="button" class="theme-btn active" onclick="cambiarTema('theme-salvia', this)">🌿 Botánico Salvia (Gratis)</button>
+        <button type="button" class="theme-btn" onclick="cambiarTema('theme-bw', this)">🖨️ Ahorro Tinta B/N (Gratis)</button>
+        <button type="button" class="theme-btn locked" onclick="avisoPro()">🔒 Terracota (Kit Pro)</button>
+        <button type="button" class="theme-btn locked" onclick="avisoPro()">🔒 Lavanda (Kit Pro)</button>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="window.print()">Descargar / Guardar Carátula en PDF</button>
+    </div>
+
+    <!-- GANCHO AL INFOPRODUCTO PAGO -->
+    <aside class="pro-upsell">
+      <h3>¿Querés el Kit Universitario Completo?</h3>
+      <p>Sumá plantillas editables e imprimibles para toda tu carrera: <strong>Método Cornell, Matriz Comparativa de Autores, Tracker de Parciales y Glosario</strong> en 5 paletas botánicas y tierra.</p>
+      <a href="#TU-LINK-DE-VENTA" target="_blank" class="btn-pro">Conseguir Kit Estudio Pro →</a>
+    </aside>
+  </section>
+
+  <!-- PANEL DERECHO: VISTA PREVIA A4 -->
+  <section class="preview-container">
+    <div id="hoja-a4" class="a4-sheet theme-salvia">
+      <div>
+        <div class="sheet-top">
+          <div class="sheet-uni" id="out-uni">NOMBRE DE LA UNIVERSIDAD</div>
+          <div class="sheet-carrera" id="out-carrera">Carrera Universitaria</div>
+        </div>
+
+        <div class="sheet-hero">
+          <div class="sheet-periodo" id="out-periodo">2027 • 1.º CUATRIMESTRE</div>
+          <div class="sheet-materia" id="out-materia">Nombre de la Materia</div>
+        </div>
+
+        <div class="sheet-grid">
+          <div class="info-box">
+            <h4>Datos de Cursada</h4>
+            <p><strong>Modalidad:</strong> <span id="out-modalidad">Presencial</span></p>
+            <p><strong>Horario:</strong> <span id="out-horario">A confirmar</span></p>
+            <p><strong>Aula / Comisión:</strong> <span id="out-aula">—</span></p>
+          </div>
+
+          <div class="info-box">
+            <h4>Equipo de Cátedra</h4>
+            <p><strong>Titular/Adj.:</strong> <span id="out-titular">—</span></p>
+            <p><strong>JTP/Ayud.:</strong> <span id="out-jtp">—</span></p>
+            <p><strong>Espacio:</strong> <span id="out-contacto-cat">—</span></p>
+          </div>
+        </div>
+
+        <div class="unidades-box">
+          <h4>Programa y Seguimiento de Unidades</h4>
+          <div id="out-unidades">
+            <div class="unidad-item"><span class="checkbox-print"></span> <span>Unidad 1: Introducción...</span></div>
+            <div class="unidad-item"><span class="checkbox-print"></span> <span>Unidad 2: Desarrollo teórico...</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <div><strong>Estudiante:</strong> <span id="out-alumno">Nombre y Apellido</span> <span id="out-legajo"></span></div>
+        <div>Carátula generada gratuitamente</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  function actualizar() {
+    const campos = [
+      ['in-uni', 'out-uni', 'NOMBRE DE LA UNIVERSIDAD'],
+      ['in-carrera', 'out-carrera', 'Carrera Universitaria'],
+      ['in-materia', 'out-materia', 'Nombre de la Materia'],
+      ['in-periodo', 'out-periodo', '2027 • 1.º CUATRIMESTRE'],
+      ['in-modalidad', 'out-modalidad', 'Presencial'],
+      ['in-horario', 'out-horario', 'A confirmar'],
+      ['in-aula', 'out-aula', '—'],
+      ['in-titular', 'out-titular', '—'],
+      ['in-jtp', 'out-jtp', '—'],
+      ['in-contacto-cat', 'out-contacto-cat', '—'],
+      ['in-alumno', 'out-alumno', 'Nombre y Apellido']
+    ];
+
+    campos.forEach(([idIn, idOut, fallback]) => {
+      const val = document.getElementById(idIn).value.trim();
+      document.getElementById(idOut).textContent = val || fallback;
+    });
+
+    const legajo = document.getElementById('in-legajo').value.trim();
+    document.getElementById('out-legajo').textContent = legajo ? `• Legajo/DNI: ${legajo}` : '';
+
+    // Actualizar unidades
+    const inputsUnidades = document.querySelectorAll('.in-unidad');
+    const contenedorSalida = document.getElementById('out-unidades');
+    contenedorSalida.innerHTML = '';
+
+    inputsUnidades.forEach((input, idx) => {
+      const texto = input.value.trim() || `Unidad ${idx + 1}`;
+      const fila = document.createElement('div');
+      fila.className = 'unidad-item';
+      fila.innerHTML = `<span class="checkbox-print"></span> <span>${texto}</span>`;
+      contenedorSalida.appendChild(fila);
+    });
+  }
+
+  function agregarUnidad() {
+    const contenedor = document.getElementById('lista-unidades-inputs');
+    const num = contenedor.children.length + 1;
+    const fila = document.createElement('div');
+    fila.className = 'unidad-row';
+    fila.innerHTML = `
+      <input type="text" class="in-unidad" placeholder="Unidad ${num}: Tema..." oninput="actualizar()">
+      <button type="button" class="btn-remove" onclick="this.parentElement.remove(); actualizar();">✕</button>
+    `;
+    contenedor.appendChild(fila);
+    actualizar();
+  }
+
+  function cambiarTema(claseTema, boton) {
+    const hoja = document.getElementById('hoja-a4');
+    hoja.className = `a4-sheet ${claseTema}`;
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+    boton.classList.add('active');
+  }
+
+  function avisoPro() {
+    alert('Las paletas Terracota, Lavanda y Tierra están incluidas en el Kit Universitario Pro junto con las plantillas de estudio. ¡Hacé clic en "Conseguir Kit Estudio Pro" para verlo!');
+  }
+</script>
+
+</body>
+</html>
