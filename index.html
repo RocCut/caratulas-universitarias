@@ -379,13 +379,36 @@
       color: #666;
     }
 
-    /* Estilos de Impresión / Exportación PDF */
+    /* probando estilos  */
+
+      
+    
+        /* Estilos de Impresión / Exportación PDF */
     @media print {
-      @page { size: A4 portrait; margin: 0; }
-      body { background: #fff; }
-      header.app-header, .editor-panel { display: none !important; }
-      .workspace { display: block; margin: 0; padding: 0; max-width: 100%; }
-      .preview-container { background: none; padding: 0; }
+      @page { 
+        size: A4 portrait; 
+        margin: 0; 
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body { 
+        background: #fff !important; 
+      }
+      header.app-header, .editor-panel { 
+        display: none !important; 
+      }
+      .workspace { 
+        display: block; 
+        margin: 0; 
+        padding: 0; 
+        max-width: 100%; 
+      }
+      .preview-container { 
+        background: none; 
+        padding: 0; 
+      }
       .a4-sheet {
         box-shadow: none;
         width: 210mm;
@@ -393,7 +416,16 @@
         margin: 0;
         padding: 18mm 20mm;
       }
+      .a4-sheet.theme-salvia .sheet-hero {
+        background-color: #f2f6f3 !important;
+        border-left: 5px solid #5c7c66 !important;
+      }
+      .a4-sheet.theme-bw .sheet-hero {
+        background-color: #f4f4f4 !important;
+        border-left: 5px solid #1a1a1a !important;
+      }
     }
+
   </style>
 </head>
 <body>
